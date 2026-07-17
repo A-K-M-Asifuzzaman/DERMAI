@@ -73,23 +73,25 @@ probe collapses and the CNN still hits 99.6% — so the accuracy is now *earned 
 
 ## Architecture
 
-```
-  photo ──▶ Stage 1: OOD gate ──not skin──▶ reject
-              (MobileNetV3)
-                  │ skin
-                  ▼
-            Stage 2: classifier ──low confidence──▶ abstain
-         (21 classes incl. Healthy,
-           temperature-scaled)
-                  │
-                  ▼
-            Stage 3: grounded advisor
-     ┌────────────┼────────────┬──────────────┐
-   photo      user text   classifier      retrieved
-                            top-k          passages
-     └────────────┴────────────┴──────────────┘
-                  ▼
-        multimodal LLM (gpt-5 / Claude)
+The inference cascade — note the two exits (**reject**, **abstain**) that a single
+end-to-end classifier cannot express:
+
+```mermaid
+flowchart TD
+    U([Upload: photo + symptoms]) --> G{"Stage 1 · OOD Gate<br/>MobileNetV3-Large"}
+    G -->|"p_skin &lt; 0.5"| R([✕ Reject: not skin]):::stop
+    G -->|"p_skin ≥ 0.5"| C{"Stage 2 · Classifier<br/>21 classes · temperature-scaled"}
+    C -->|"top-1 &lt; 0.30"| A([◈ Abstain: too uncertain]):::warn
+    C -->|confident| RET["Stage 3a · Hybrid Retrieval<br/>BM25 + dense → RRF"]
+    KB[("Knowledge base<br/>MedlinePlus + Wikipedia<br/>235 chunks")] -.-> RET
+    RET --> LLM["Stage 3b · Reasoning<br/>gpt-5 · multimodal"]
+    C -. "top-k distribution" .-> LLM
+    U -. "photo + symptoms" .-> LLM
+    LLM --> OUT([Grounded guidance<br/>+ urgency + citations]):::ok
+
+    classDef stop fill:#2a0f16,stroke:#ff5d7a,color:#ffd0da;
+    classDef warn fill:#2a220a,stroke:#fbbf24,color:#ffe9b0;
+    classDef ok fill:#0f2a1e,stroke:#34e0a1,color:#c3f5e2;
 ```
 
 **Two stages, not three.** The original plan had a separate "diseased vs healthy" binary
@@ -153,6 +155,26 @@ babies, torsos). That's *correct* — every disease image is a tight close-up, s
 framing would have become the next shortcut.
 
 ---
+
+## The data-cleaning pipeline
+
+Every stage below is measured, not asserted — the probes on the right prove the shortcut is
+gone before a model is trusted:
+
+```mermaid
+flowchart LR
+    RAW["54,000 raw images<br/>27 vendor folders"] --> DEDUP["Group by base photo<br/>(kill aug leakage)"]
+    DEDUP --> SPLIT["Leakage-safe split<br/>grouped, asserted"]
+    SPLIT --> CANON["Canonicalise<br/>384px · uniform JPEG · no EXIF"]
+    CANON --> MERGE["Merge taxonomy<br/>27 → 20 + Healthy"]
+    MERGE --> TRAIN["104,814 clean images<br/>21 classes"]
+
+    SPLIT -. verify .-> PA["Metadata probe<br/>gate 99% → 62.5%"]:::probe
+    CANON -. verify .-> PA
+    TRAIN -. verify .-> PB["Source probe<br/>93.4% confound found"]:::probe
+
+    classDef probe fill:#241026,stroke:#9d8cff,color:#e4dcff;
+```
 
 ## Taxonomy: 27 folders → 20 classes
 

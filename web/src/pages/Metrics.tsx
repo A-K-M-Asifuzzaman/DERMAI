@@ -4,6 +4,8 @@ import { metrics as fetchMetrics } from "../api";
 import type { MetricsResponse } from "../types";
 import { useInView } from "../lib/hooks";
 import { Gauge, Meter, PageHeader, TONE } from "../components/hud/primitives";
+import { ConfusionHeatmap, Radar } from "../components/hud/charts";
+import { CM_LABELS, CONFUSION } from "../lib/confusion";
 
 export function Metrics() {
   const [live, setLive] = useState<MetricsResponse | null>(null);
@@ -58,6 +60,24 @@ export function Metrics() {
             T &lt; 1 means the model was <span className="text-amber">under</span>-confident — a
             side-effect of label smoothing. Temperature sharpened it back.
           </p>
+        </div>
+      </div>
+
+      {/* confusion heatmap + radar */}
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
+        <div className="panel edge p-6">
+          <h3 className="display text-lg font-bold text-white">Confusion matrix · row-normalised</h3>
+          <p className="mt-1 mb-4 text-sm text-dim">
+            The confusions are clinically plausible — Fungal↔Eczema, Sun Damage→Eczema,
+            Lupus→Actinic Keratosis — pairs a dermatologist also finds hard. That is evidence
+            the model learned dermatology, not noise.
+          </p>
+          <ConfusionHeatmap labels={CM_LABELS} matrix={CONFUSION} />
+        </div>
+        <div className="panel edge p-6">
+          <h3 className="display text-lg font-bold text-white">Recall radar</h3>
+          <p className="mt-1 mb-2 text-sm text-dim">All 21 classes at a glance — the notch is where the source-confounded easy classes bulge out.</p>
+          <Radar data={PER_CLASS.map((c) => ({ name: c.name, recall: c.recall }))} />
         </div>
       </div>
 

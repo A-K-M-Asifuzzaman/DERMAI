@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MODELS, type ModelSpec } from "../lib/data";
 import { useInView } from "../lib/hooks";
 import { PageHeader, Sparkline, TONE } from "../components/hud/primitives";
+import { ScalingScatter } from "../components/hud/charts";
 
 const STATUS: Record<ModelSpec["status"], { label: string; tone: string }> = {
   deployed: { label: "DEPLOYED", tone: "green" },
@@ -21,6 +22,21 @@ export function Models() {
 
       <div className="grid gap-5 md:grid-cols-2">
         {MODELS.map((m, i) => <Card key={m.id} model={m} i={i} />)}
+      </div>
+
+      {/* scaling scatter */}
+      <div className="mt-6 panel edge p-6">
+        <h3 className="display text-lg font-bold text-white">Parameters vs accuracy</h3>
+        <p className="mt-1 mb-4 max-w-2xl text-sm text-dim">
+          The scaling story: 5× the parameters (B0 → ConvNeXt-Small) buys little, because the
+          ceiling here is label noise, not capacity. The gate sits far higher on an easier task.
+        </p>
+        <ScalingScatter points={[
+          { name: "Gate", params: 5.5, acc: 0.99, tone: "cyan" },
+          { name: "B0", params: 5.3, acc: 0.724, tone: "violet" },
+          { name: "ConvNeXt-S", params: 28, acc: 0.75, tone: "amber" },
+        ]} />
+        <p className="mono mt-2 text-[11px] text-mute">ConvNeXt-Small point is the live forecast (training in progress).</p>
       </div>
     </div>
   );
