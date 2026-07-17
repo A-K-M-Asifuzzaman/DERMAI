@@ -33,7 +33,7 @@ export function Metrics() {
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         {/* top-k */}
         <div className="panel edge p-6">
-          <h3 className="display mb-1 text-lg font-bold text-white">Top-k accuracy</h3>
+          <h3 className="display mb-1 text-lg font-bold text-ink">Top-k accuracy</h3>
           <p className="mb-4 text-sm text-dim">The UI shows three ranked suggestions — top-3 is what the product actually promises.</p>
           <div className="space-y-4">
             {TOPK.map((t) => (
@@ -44,7 +44,7 @@ export function Metrics() {
 
         {/* calibration */}
         <div className="panel edge p-6">
-          <h3 className="display mb-1 text-lg font-bold text-white">Calibration</h3>
+          <h3 className="display mb-1 text-lg font-bold text-ink">Calibration</h3>
           <p className="mb-4 text-sm text-dim">Temperature scaling on validation cut ECE 42% at zero accuracy cost.</p>
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border border-line bg-[color:var(--bg-1)] p-4 text-center">
@@ -66,7 +66,7 @@ export function Metrics() {
       {/* confusion heatmap + radar */}
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
         <div className="panel edge p-6">
-          <h3 className="display text-lg font-bold text-white">Confusion matrix · row-normalised</h3>
+          <h3 className="display text-lg font-bold text-ink">Confusion matrix · row-normalised</h3>
           <p className="mt-1 mb-4 text-sm text-dim">
             The confusions are clinically plausible — Fungal↔Eczema, Sun Damage→Eczema,
             Lupus→Actinic Keratosis — pairs a dermatologist also finds hard. That is evidence
@@ -75,7 +75,7 @@ export function Metrics() {
           <ConfusionHeatmap labels={CM_LABELS} matrix={CONFUSION} />
         </div>
         <div className="panel edge p-6">
-          <h3 className="display text-lg font-bold text-white">Recall radar</h3>
+          <h3 className="display text-lg font-bold text-ink">Recall radar</h3>
           <p className="mt-1 mb-2 text-sm text-dim">All 21 classes at a glance — the notch is where the source-confounded easy classes bulge out.</p>
           <Radar data={PER_CLASS.map((c) => ({ name: c.name, recall: c.recall }))} />
         </div>
@@ -84,7 +84,7 @@ export function Metrics() {
       {/* per-class recall */}
       <div className="mt-6 panel edge p-6">
         <div className="mb-4 flex items-baseline justify-between">
-          <h3 className="display text-lg font-bold text-white">Per-class recall · all 21</h3>
+          <h3 className="display text-lg font-bold text-ink">Per-class recall · all 21</h3>
           <span className="mono text-[11px] text-mute">green &gt; 0.85 · amber &lt; 0.65</span>
         </div>
         <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -101,7 +101,7 @@ export function Metrics() {
 
       {/* skin-tone fairness */}
       <div className="mt-6 panel edge p-6">
-        <h3 className="display text-lg font-bold text-white">Skin-tone fairness · ITA strata</h3>
+        <h3 className="display text-lg font-bold text-ink">Skin-tone fairness · ITA strata</h3>
         <p className="mt-1 mb-5 text-sm text-dim">
           Dermatology AI usually drops 10–20pp on darker skin. Here the spread is
           <span className="text-green"> 1.6pp</span>, with overlapping confidence intervals.
@@ -113,8 +113,8 @@ export function Metrics() {
       {/* live telemetry */}
       <div className="mt-6 panel edge p-6">
         <div className="mb-4 flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full anim-breathe" style={{ background: live ? "#34e0a1" : "#5b6d90", boxShadow: live ? "0 0 8px #34e0a1" : "none" }} />
-          <h3 className="display text-lg font-bold text-white">Live serving telemetry</h3>
+          <span className="h-1.5 w-1.5 rounded-full anim-breathe" style={{ background: live ? "#0f7d5f" : "#94908a", boxShadow: live ? "0 0 8px #0f7d5f" : "none" }} />
+          <h3 className="display text-lg font-bold text-ink">Live serving telemetry</h3>
         </div>
         {live ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -142,8 +142,8 @@ function ToneBars() {
             <span className="mono mb-1 text-[10px] text-cyan">{t.acc.toFixed(2)}</span>
             <div className="w-full rounded-t" style={{
               height: inView ? `${h}%` : "0%",
-              background: "linear-gradient(#22d3ee, #22d3ee44)",
-              boxShadow: "0 0 12px #22d3ee55",
+              background: "#0f7d5f",
+              boxShadow: "0 0 12px #0f7d5f",
               transition: `height 0.9s cubic-bezier(0.16,1,0.3,1) ${i * 70}ms`,
             }} />
             <span className="mono mt-2 text-center text-[9px] leading-tight text-mute">{t.tone}<br />n={t.n}</span>

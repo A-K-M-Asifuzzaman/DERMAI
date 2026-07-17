@@ -22,7 +22,7 @@ export function Architecture() {
                 </div>
                 <div className="flex-1">
                   <div className="flex flex-wrap items-baseline gap-3">
-                    <h3 className="display text-lg font-bold text-white">{s.title}</h3>
+                    <h3 className="display text-lg font-bold text-ink">{s.title}</h3>
                     <span className="mono text-xs text-mute">{s.detail}</span>
                   </div>
                   <p className="mt-2 text-[15px] leading-relaxed text-dim">{s.long}</p>
@@ -48,12 +48,12 @@ export function Architecture() {
 
       {/* RAG detail */}
       <div className="mt-6 panel edge p-6">
-        <h3 className="display text-lg font-bold text-white">The retrieval layer</h3>
+        <h3 className="display text-lg font-bold text-ink">The retrieval layer</h3>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
             <div className="mono mb-2 text-[11px] uppercase tracking-wider text-cyan">hybrid retrieval</div>
             <p className="text-sm leading-relaxed text-dim">
-              BM25 catches rare clinical tokens (<span className="text-white">molluscum</span>,
+              BM25 catches rare clinical tokens (<span className="text-ink">molluscum</span>,
               a drug name) where exact match beats embeddings; dense retrieval catches paraphrase
               (&ldquo;itchy patches behind my knees&rdquo; → eczema). Fused with Reciprocal Rank
               Fusion so the two score scales never need reconciling.
@@ -62,9 +62,9 @@ export function Architecture() {
           <div>
             <div className="mono mb-2 text-[11px] uppercase tracking-wider text-green">two-tier corpus</div>
             <p className="text-sm leading-relaxed text-dim">
-              <span className="text-white">MedlinePlus</span> (public-domain, clinically
+              <span className="text-ink">MedlinePlus</span> (public-domain, clinically
               reviewed) is tier 1. Where it has no page — lichen planus, molluscum —{" "}
-              <span className="text-white">Wikipedia</span> fills the gap, labelled in every
+              <span className="text-ink">Wikipedia</span> fills the gap, labelled in every
               citation. 235 chunks, <span className="text-green">zero coverage gaps</span> across
               all 21 classes.
             </p>
@@ -73,8 +73,8 @@ export function Architecture() {
       </div>
 
       {/* safety */}
-      <div className="mt-6 panel edge p-6" style={{ borderColor: "#ff5d7a33" }}>
-        <h3 className="display text-lg font-bold text-white">Safety architecture</h3>
+      <div className="mt-6 panel edge p-6" style={{ borderColor: "#bd3b3033" }}>
+        <h3 className="display text-lg font-bold text-ink">Safety architecture</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {[
             ["Static floor", "URGENCY_GUIDANCE is version-controlled text injected by tier — it cannot drift, and tests assert the malignant tiers say 'see a doctor'."],
@@ -96,7 +96,7 @@ function Decision({ title, body, color }: { title: string; body: string; color: 
   return (
     <div className="panel edge p-5">
       <div className="mb-2 h-1 w-8 rounded" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
-      <h4 className="display text-sm font-semibold text-white">{title}</h4>
+      <h4 className="display text-sm font-semibold text-ink">{title}</h4>
       <p className="mt-2 text-sm leading-relaxed text-dim">{body}</p>
     </div>
   );

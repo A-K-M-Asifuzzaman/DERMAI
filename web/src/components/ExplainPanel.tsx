@@ -24,7 +24,7 @@ export function ExplainPanel({
     return (
       <div className="panel edge brackets p-6">
         <div className="mono text-[11px] uppercase tracking-widest text-rose">✕ stage 1 · gate rejected</div>
-        <h3 className="display mt-2 text-xl font-bold text-white">Not a skin photo</h3>
+        <h3 className="display mt-2 text-xl font-bold text-ink">Not a skin photo</h3>
         <p className="mt-2 text-sm leading-relaxed text-dim">{data.reason}</p>
         <div className="mono mt-4 rounded-lg border border-line bg-[color:var(--bg-1)] p-3 text-xs text-mute">
           The out-of-distribution gate scored <span className="text-rose">p(skin) = {data.p_skin.toFixed(3)}</span>,
@@ -53,7 +53,7 @@ export function ExplainPanel({
       {u && (
         <div className="panel p-4" style={{ borderColor: `${TONE[u.tone]}66` }}>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full anim-breathe" style={{ background: TONE[u.tone], boxShadow: `0 0 10px ${TONE[u.tone]}` }} />
+            <span className="h-2 w-2 rounded-full anim-breathe" style={{ background: TONE[u.tone], boxShadow: "none" }} />
             <span className="mono text-xs font-semibold tracking-wider" style={{ color: TONE[u.tone] }}>{u.label}</span>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-dim">{u.blurb}</p>
@@ -106,7 +106,7 @@ export function ExplainPanel({
                   </span>
                   <span className="mono text-xs" style={{ color }}>{(p.probability * 100).toFixed(1)}%</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(120,150,200,0.12)" }}>
+                <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "#ece9e3" }}>
                   <div className="h-full rounded-full" style={{ width: `${Math.max(p.probability * 100, 2)}%`, background: color, boxShadow: i === 0 ? `0 0 10px ${color}` : "none", transition: "width 0.7s" }} />
                 </div>
               </li>
@@ -129,7 +129,7 @@ export function ExplainPanel({
         <div className="panel edge p-6">
           <span className="mono text-[11px] uppercase tracking-widest text-amber">◈ reasoning</span>
           <div className="mt-3 space-y-2">
-            {[100, 92, 96, 60].map((w, i) => <div key={i} className="h-3 animate-pulse rounded" style={{ width: `${w}%`, background: "rgba(120,150,200,0.12)", animationDelay: `${i * 120}ms` }} />)}
+            {[100, 92, 96, 60].map((w, i) => <div key={i} className="h-3 animate-pulse rounded" style={{ width: `${w}%`, background: "#ece9e3", animationDelay: `${i * 120}ms` }} />)}
           </div>
           <p className="mono mt-3 text-[11px] text-mute">gpt-5 reading photo + symptoms + retrieved sources…</p>
         </div>
@@ -153,7 +153,7 @@ export function ExplainPanel({
               return (
                 <li key={c} className="flex items-center gap-2 text-sm">
                   <span className="text-green">↳</span>
-                  {m ? <a href={m[2]} target="_blank" rel="noreferrer" className="text-cyan underline decoration-[rgba(34,211,238,0.4)] underline-offset-2 hover:text-white">{m[1]}</a> : <span className="text-dim">{c}</span>}
+                  {m ? <a href={m[2]} target="_blank" rel="noreferrer" className="text-cyan underline decoration-[rgba(34,211,238,0.4)] underline-offset-2 hover:text-ink">{m[1]}</a> : <span className="text-dim">{c}</span>}
                 </li>
               );
             })}

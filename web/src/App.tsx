@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { health } from "./api";
 import type { HealthResponse } from "./types";
-import { NeuralBackground } from "./components/hud/NeuralBackground";
 import { Sidebar } from "./components/Sidebar";
 import { Overview } from "./pages/Overview";
 import { Architecture } from "./pages/Architecture";
@@ -32,22 +31,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <NeuralBackground />
-      <div className="pointer-events-none fixed inset-0 grid-texture" aria-hidden />
-
       <Sidebar svc={svc} open={navOpen} onClose={() => setNavOpen(false)} />
 
-      {/* mobile top bar */}
+      {/* mobile menu button */}
       <button
         onClick={() => setNavOpen(true)}
-        className="fixed left-4 top-4 z-20 rounded-lg border border-line bg-[color:var(--panel)] px-3 py-2 text-cyan lg:hidden"
+        className="fixed left-4 top-4 z-20 rounded-lg border border-line bg-[color:var(--surface)] px-3 py-2 text-ink shadow-sm lg:hidden"
         aria-label="Open navigation"
       >
         ☰
       </button>
 
       <main id="main-scroll" className="relative z-10 h-screen overflow-y-auto lg:ml-64">
-        <div key={location.pathname} className="route-enter mx-auto max-w-6xl px-6 py-10 lg:px-10">
+        <div key={location.pathname} className="route-enter mx-auto max-w-6xl px-6 py-10 lg:px-12">
           <Routes location={location}>
             <Route path="/" element={<Overview svc={svc} />} />
             <Route path="/architecture" element={<Architecture />} />

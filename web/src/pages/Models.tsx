@@ -26,7 +26,7 @@ export function Models() {
 
       {/* scaling scatter */}
       <div className="mt-6 panel edge p-6">
-        <h3 className="display text-lg font-bold text-white">Parameters vs accuracy</h3>
+        <h3 className="display text-lg font-bold text-ink">Parameters vs accuracy</h3>
         <p className="mt-1 mb-4 max-w-2xl text-sm text-dim">
           The scaling story: 5× the parameters (B0 → ConvNeXt-Small) buys little, because the
           ceiling here is label noise, not capacity. The gate sits far higher on an easier task.
@@ -51,7 +51,7 @@ function Card({ model, i }: { model: ModelSpec; i: number }) {
       <div className="flex items-start justify-between">
         <div>
           <div className="mono text-[11px] uppercase tracking-widest text-mute">{model.stage} · {model.role}</div>
-          <h3 className="display mt-1 text-xl font-bold text-white group-hover:text-cyan">{model.name}</h3>
+          <h3 className="display mt-1 text-xl font-bold text-ink group-hover:text-cyan">{model.name}</h3>
         </div>
         <span className="chip" style={{ color: TONE[status.tone], borderColor: `${TONE[status.tone]}66` }}>{status.label}</span>
       </div>
@@ -88,7 +88,7 @@ function Spec({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-line bg-[color:var(--bg-1)] px-3 py-2">
       <div className="mono text-[10px] uppercase tracking-wider text-mute">{label}</div>
-      <div className="mt-0.5 text-sm font-semibold text-white">{value}</div>
+      <div className="mt-0.5 text-sm font-semibold text-ink">{value}</div>
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { useCountUp, useInView } from "../lib/hooks";
 import { PageHeader, ProbeTable } from "../components/hud/primitives";
 
 const VERDICT: Record<Finding["verdict"], { label: string; color: string }> = {
-  killed: { label: "REMOVED", color: "#34e0a1" },
-  reduced: { label: "REDUCED", color: "#fbbf24" },
-  confound: { label: "OPEN · DOCUMENTED", color: "#ff5d7a" },
+  killed: { label: "REMOVED", color: "#0f7d5f" },
+  reduced: { label: "REDUCED", color: "#b06a1c" },
+  confound: { label: "OPEN · DOCUMENTED", color: "#bd3b30" },
 };
 
 export function Forensics() {
@@ -23,7 +23,7 @@ export function Forensics() {
 
       <div className="mt-8 panel edge brackets p-6">
         <div className="mono mb-2 text-[11px] uppercase tracking-widest text-cyan">the method that survives</div>
-        <p className="text-lg leading-relaxed text-white">
+        <p className="text-lg leading-relaxed text-ink">
           A metadata probe is necessary but not sufficient. Canonicalisation removes the
           fingerprint you can measure and leaves the one you can&apos;t — and Grad-CAM can&apos;t
           see it either. Only an adversarial source probe catches the pixel-level confound. Two
@@ -33,7 +33,7 @@ export function Forensics() {
 
       {/* the payoff */}
       <div className="mt-6 panel edge p-6">
-        <h3 className="display text-lg font-bold text-white">The payoff: the gate&apos;s accuracy is earned</h3>
+        <h3 className="display text-lg font-bold text-ink">The payoff: the gate&apos;s accuracy is earned</h3>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -84,7 +84,7 @@ function Row({ f, i }: { f: Finding; i: number }) {
         {f.probe && <div className="mt-4"><ProbeTable rows={f.probe} /></div>}
       </div>
       <div>
-        <h3 className="display text-lg font-bold text-white">{f.headline}</h3>
+        <h3 className="display text-lg font-bold text-ink">{f.headline}</h3>
         <p className="mono mt-1 text-xs text-dim">{f.floor}</p>
         <p className="mt-3 text-[15px] leading-relaxed text-dim">{f.body}</p>
       </div>

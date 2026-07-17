@@ -21,7 +21,7 @@ export function Dataset() {
       {/* class roster */}
       <div className="mt-8 panel edge p-6">
         <div className="mb-4 flex items-baseline justify-between">
-          <h3 className="display text-lg font-bold text-white">Class roster · 21 conditions</h3>
+          <h3 className="display text-lg font-bold text-ink">Class roster · 21 conditions</h3>
           <span className="mono text-xs text-mute">{total.toLocaleString()} test images</span>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -29,7 +29,7 @@ export function Dataset() {
             <div key={c.name} className="flex items-center justify-between rounded-lg border border-line bg-[color:var(--bg-1)] px-3 py-2">
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: TONE[SRC_TONE[c.source]] }} />
-                <span className="text-sm text-white">{c.name}</span>
+                <span className="text-sm text-ink">{c.name}</span>
               </div>
               <span className="mono text-[11px] text-mute">n={c.n}</span>
             </div>
@@ -47,7 +47,7 @@ export function Dataset() {
       {/* merge + drop */}
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <div className="panel edge p-6">
-          <h3 className="display text-lg font-bold text-white">Synonym merges</h3>
+          <h3 className="display text-lg font-bold text-ink">Synonym merges</h3>
           <p className="mt-1 mb-4 text-sm text-dim">Each a synonym or strict subset — no model can separate a synonym pair.</p>
           <div className="space-y-3">
             {MERGES.map((m) => (
@@ -55,7 +55,7 @@ export function Dataset() {
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="mono text-mute">{m.from.join(" + ")}</span>
                   <span className="text-cyan">→</span>
-                  <span className="font-semibold text-white">{m.to}</span>
+                  <span className="font-semibold text-ink">{m.to}</span>
                 </div>
                 <div className="mt-1 text-xs text-dim">{m.why}</div>
               </div>
@@ -64,12 +64,12 @@ export function Dataset() {
         </div>
 
         <div className="space-y-5">
-          <div className="panel edge p-6" style={{ borderColor: "#ff5d7a33" }}>
-            <h3 className="display text-lg font-bold text-white">Dropped umbrella folders</h3>
+          <div className="panel edge p-6" style={{ borderColor: "#bd3b3033" }}>
+            <h3 className="display text-lg font-bold text-ink">Dropped umbrella folders</h3>
             <p className="mt-1 mb-4 text-sm text-dim">~1,984 real photos. Worth it — they poison the malignant boundary that matters most.</p>
             <div className="space-y-3">
               {DROPS.map((d) => (
-                <div key={d.folder} className="rounded-lg border p-3" style={{ borderColor: "#ff5d7a22" }}>
+                <div key={d.folder} className="rounded-lg border p-3" style={{ borderColor: "#bd3b3022" }}>
                   <div className="mono text-sm text-rose">{d.folder}</div>
                   <div className="mt-1 text-xs text-dim">{d.why}</div>
                 </div>
@@ -78,7 +78,7 @@ export function Dataset() {
           </div>
 
           <div className="panel edge p-6">
-            <h3 className="display text-lg font-bold text-white">Urgency tiers</h3>
+            <h3 className="display text-lg font-bold text-ink">Urgency tiers</h3>
             <p className="mt-1 mb-4 text-sm text-dim">The product acts on the tier, not the fine class.</p>
             <div className="space-y-2">
               {URGENCY_TIERS.map((t) => (

@@ -75,7 +75,7 @@ export function ScanUploader({
       <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full" style={{ border: "1.5px solid var(--line-bright)", boxShadow: "0 0 18px rgba(34,211,238,0.3)" }}>
         <span className="text-2xl text-cyan">⊹</span>
       </div>
-      <p className="display text-sm font-semibold text-white">Drop specimen for analysis</p>
+      <p className="display text-sm font-semibold text-ink">Drop specimen for analysis</p>
       <p className="mono mt-1 text-[11px] text-mute">click to browse · JPEG / PNG · ≤ 12MB</p>
     </div>
   );

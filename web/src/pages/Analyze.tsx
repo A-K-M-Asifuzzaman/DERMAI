@@ -63,14 +63,14 @@ export function Analyze() {
             <textarea
               id="sx" value={symptoms} onChange={(e) => setSymptoms(e.target.value)} rows={4}
               placeholder="Duration, itch, pain, spread, changes… the photo can't tell the model these."
-              className="w-full resize-none rounded-lg border border-line bg-[color:var(--bg-1)] px-3.5 py-2.5 text-sm text-white placeholder:text-mute focus:border-[color:var(--line-bright)] focus:outline-none"
+              className="w-full resize-none rounded-lg border border-line bg-[color:var(--bg-1)] px-3.5 py-2.5 text-sm text-ink placeholder:text-mute focus:border-[color:var(--line-bright)] focus:outline-none"
             />
           </div>
           <button onClick={run} disabled={!file || busy} className="btn-glow w-full py-3 text-sm">
             {advising ? "◈ reasoning…" : busy ? "◈ scanning…" : "▸ analyze"}
           </button>
           {error && (
-            <div className="rounded-lg border p-3 text-sm" style={{ borderColor: "#ff5d7a55", color: "#ff9db0", background: "rgba(255,93,122,0.08)" }}>{error}</div>
+            <div className="rounded-lg border p-3 text-sm" style={{ borderColor: "#bd3b3055", color: "#bd3b30", background: "rgba(189,59,48,0.06)" }}>{error}</div>
           )}
           <p className="mono text-[10px] leading-relaxed text-mute">educational demo · not a medical device · not clinically validated</p>
         </div>
@@ -98,8 +98,8 @@ export function Analyze() {
           ["What grounds it", TONE.green, "Every clinical sentence traces to a retrieved MedlinePlus or Wikipedia passage — listed, linked, and checkable."],
         ].map(([t, c, b]) => (
           <div key={t as string} className="panel edge p-5">
-            <div className="mb-2 h-1 w-8 rounded" style={{ background: c as string, boxShadow: `0 0 10px ${c}` }} />
-            <div className="display text-sm font-semibold text-white">{t}</div>
+            <div className="mb-2 h-1 w-8 rounded" style={{ background: c as string, boxShadow: "none" }} />
+            <div className="display text-sm font-semibold text-ink">{t}</div>
             <p className="mt-1.5 text-sm leading-relaxed text-dim">{b}</p>
           </div>
         ))}

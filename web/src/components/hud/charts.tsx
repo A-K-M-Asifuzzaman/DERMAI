@@ -13,11 +13,11 @@ export function ConfusionHeatmap({ labels, matrix }: { labels: string[]; matrix:
   const pad = 92;
 
   const color = (v: number) => {
-    if (v <= 0) return "rgba(120,150,200,0.04)";
-    // light→dark blue by magnitude
+    if (v <= 0) return "#f3f1ec";
+    // sequential emerald: light→dark by magnitude (one hue, no rainbow)
     const t = Math.min(v, 1);
-    const l = 82 - t * 52;
-    return `hsl(197 85% ${l}% / ${0.25 + t * 0.75})`;
+    const l = 92 - t * 60;
+    return `hsl(162 45% ${l}%)`;
   };
 
   return (
@@ -25,11 +25,11 @@ export function ConfusionHeatmap({ labels, matrix }: { labels: string[]; matrix:
       <svg width={pad + n * cell + 8} height={pad + n * cell + 8} className="mono">
         {/* y labels */}
         {labels.map((l, i) => (
-          <text key={"y" + i} x={pad - 6} y={pad + i * cell + cell / 2 + 3} textAnchor="end" fontSize={9} fill={hover?.i === i ? "#22d3ee" : "var(--text-mute)"}>{l}</text>
+          <text key={"y" + i} x={pad - 6} y={pad + i * cell + cell / 2 + 3} textAnchor="end" fontSize={9} fill={hover?.i === i ? "#0f7d5f" : "var(--ink-3)"}>{l}</text>
         ))}
         {/* x labels (rotated) */}
         {labels.map((l, j) => (
-          <text key={"x" + j} x={pad + j * cell + cell / 2} y={pad - 6} fontSize={9} fill={hover?.j === j ? "#22d3ee" : "var(--text-mute)"} transform={`rotate(-55 ${pad + j * cell + cell / 2} ${pad - 6})`}>{l}</text>
+          <text key={"x" + j} x={pad + j * cell + cell / 2} y={pad - 6} fontSize={9} fill={hover?.j === j ? "#0f7d5f" : "var(--ink-3)"} transform={`rotate(-55 ${pad + j * cell + cell / 2} ${pad - 6})`}>{l}</text>
         ))}
         {matrix.map((row, i) =>
           row.map((v, j) => (
@@ -37,8 +37,8 @@ export function ConfusionHeatmap({ labels, matrix }: { labels: string[]; matrix:
               key={`${i}-${j}`}
               x={pad + j * cell} y={pad + i * cell} width={cell - 2} height={cell - 2} rx={2}
               fill={color(v)}
-              stroke={i === j ? "rgba(34,211,238,0.5)" : hover?.i === i && hover?.j === j ? "#fff" : "transparent"}
-              strokeWidth={i === j ? 1 : 1}
+              stroke={hover?.i === i && hover?.j === j ? "#1a1a17" : i === j ? "rgba(15,125,95,0.55)" : "transparent"}
+              strokeWidth={1}
               onMouseEnter={() => setHover({ i, j })}
               onMouseLeave={() => setHover(null)}
             />
@@ -49,14 +49,14 @@ export function ConfusionHeatmap({ labels, matrix }: { labels: string[]; matrix:
       <div className="mt-2 flex items-center justify-between">
         <div className="mono text-[11px] text-mute">
           {hover ? (
-            <span>true <span className="text-cyan">{labels[hover.i]}</span> → pred <span className="text-cyan">{labels[hover.j]}</span> · <span className="text-white">{(matrix[hover.i][hover.j] * 100).toFixed(0)}%</span></span>
+            <span>true <span className="text-cyan">{labels[hover.i]}</span> → pred <span className="text-cyan">{labels[hover.j]}</span> · <span className="text-ink">{(matrix[hover.i][hover.j] * 100).toFixed(0)}%</span></span>
           ) : (
             <span>diagonal = recall · off-diagonal = confusion · hover a cell</span>
           )}
         </div>
         <div className="flex items-center gap-1 mono text-[10px] text-mute">
           0
-          <span className="h-2 w-24 rounded" style={{ background: "linear-gradient(90deg, hsl(197 85% 82% / 0.25), hsl(197 85% 30%))" }} />
+          <span className="h-2 w-24 rounded" style={{ background: "linear-gradient(90deg, hsl(162 45% 90%), hsl(162 45% 32%))" }} />
           1
         </div>
       </div>
@@ -78,10 +78,10 @@ export function Radar({ data, size = 340 }: { data: { name: string; recall: numb
     <div ref={ref} className="flex justify-center">
       <svg width={size} height={size}>
         {[0.25, 0.5, 0.75, 1].map((g) => (
-          <polygon key={g} points={data.map((_, i) => pt(i, g).join(",")).join(" ")} fill="none" stroke="rgba(120,150,200,0.12)" />
+          <polygon key={g} points={data.map((_, i) => pt(i, g).join(",")).join(" ")} fill="none" stroke="#e3e0d9" />
         ))}
-        {data.map((_, i) => <line key={i} x1={c} y1={c} x2={pt(i, 1)[0]} y2={pt(i, 1)[1]} stroke="rgba(120,150,200,0.1)" />)}
-        <polygon points={poly} fill="rgba(34,211,238,0.18)" stroke="#22d3ee" strokeWidth={2} style={{ transition: "all 1s cubic-bezier(0.16,1,0.3,1)", filter: "drop-shadow(0 0 6px #22d3ee66)" }} />
+        {data.map((_, i) => <line key={i} x1={c} y1={c} x2={pt(i, 1)[0]} y2={pt(i, 1)[1]} stroke="#ebe8e1" />)}
+        <polygon points={poly} fill="rgba(15,125,95,0.14)" stroke="#0f7d5f" strokeWidth={2} style={{ transition: "all 1s cubic-bezier(0.16,1,0.3,1)" }} />
         {data.map((d, i) => {
           const [x, y] = pt(i, 1.14);
           return <text key={i} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={7.5} className="mono" fill="var(--text-mute)">{d.name.length > 10 ? d.name.slice(0, 9) + "…" : d.name}</text>;
@@ -106,7 +106,7 @@ export function ScalingScatter({ points, width = 520, height = 260 }: { points: 
       <svg width={width} height={height} className="mono">
         {[0.7, 0.8, 0.9, 1.0].map((g) => (
           <g key={g}>
-            <line x1={padL} x2={width - padR} y1={py(g)} y2={py(g)} stroke="rgba(120,150,200,0.1)" />
+            <line x1={padL} x2={width - padR} y1={py(g)} y2={py(g)} stroke="#ebe8e1" />
             <text x={padL - 6} y={py(g) + 3} textAnchor="end" fontSize={9} fill="var(--text-mute)">{g.toFixed(2)}</text>
           </g>
         ))}
@@ -116,7 +116,7 @@ export function ScalingScatter({ points, width = 520, height = 260 }: { points: 
         <text x={(width) / 2} y={height - 2} textAnchor="middle" fontSize={9} fill="var(--text-mute)">parameters (log)</text>
         {points.map((p, i) => (
           <g key={p.name} style={{ opacity: inView ? 1 : 0, transition: `opacity 0.5s ${i * 120}ms` }}>
-            <circle cx={px(p.params)} cy={py(p.acc)} r={6} fill={TONE[p.tone]} style={{ filter: `drop-shadow(0 0 6px ${TONE[p.tone]})` }} />
+            <circle cx={px(p.params)} cy={py(p.acc)} r={6} fill={TONE[p.tone]} stroke="#ffffff" strokeWidth={1.5} />
             <text x={px(p.params)} y={py(p.acc) - 12} textAnchor="middle" fontSize={9} fill="var(--text-dim)">{p.name}</text>
           </g>
         ))}

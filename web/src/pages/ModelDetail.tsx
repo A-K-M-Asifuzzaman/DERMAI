@@ -9,7 +9,7 @@ export function ModelDetail() {
   if (!model) {
     return (
       <div className="panel edge p-8 text-center">
-        <div className="display text-lg text-white">Model not found</div>
+        <div className="display text-lg text-ink">Model not found</div>
         <Link to="/models" className="mono mt-3 inline-block text-sm text-cyan">← back to registry</Link>
       </div>
     );
@@ -134,7 +134,7 @@ function BigCurve({ data, color }: { data: number[]; color: string }) {
         </linearGradient>
       </defs>
       {[0.25, 0.5, 0.75].map((g) => (
-        <line key={g} x1={pad} x2={W - pad} y1={pad + g * (H - pad * 2)} y2={pad + g * (H - pad * 2)} stroke="rgba(120,150,200,0.08)" />
+        <line key={g} x1={pad} x2={W - pad} y1={pad + g * (H - pad * 2)} y2={pad + g * (H - pad * 2)} stroke="#f0ede7" />
       ))}
       <path d={area} fill="url(#bc)" />
       <path d={line} fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 5px ${color}88)` }} />
