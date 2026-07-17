@@ -1,0 +1,365 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
+
+\definecolor{accent}{HTML}{0F7D5F}
+
+\begin{document}
+
+\title{Provenance Before Performance: Forensic Data Analysis and a\\ Calibrated, Retrieval-Grounded Cascade for Skin-Condition Triage}
+
+\author{\IEEEauthorblockN{A. K. M. Asifuzzaman}
+\IEEEauthorblockA{\textit{DermAI --- Skin Intelligence Lab}\\
+\texttt{github.com/A-K-M-Asifuzzaman/DERMAI}}}
+
+\maketitle
+
+\begin{abstract}
+Public skin-image datasets aggregated from heterogeneous sources are prone to
+\emph{shortcut learning}: models achieve high reported accuracy by exploiting
+dataset artefacts rather than pathology, and the inflated numbers survive standard
+validation. We present a triage system built around the discipline of measuring
+these shortcuts before trusting any model. On a 108{,}264-image corpus we identify
+and quantify three defects---augmentation leakage, a metadata-level provenance
+shortcut, and a pixel-level source confound---using lightweight adversarial probes.
+A metadata-only classifier (no pixels) reaches \textbf{99.0\%} on skin/non-skin and
+\textbf{39.6\%} on 27 disease classes; canonicalisation drives the former to
+62.5\%---below its own majority floor---while a trained gate still attains 99.6\%
+balanced accuracy, demonstrating that the retained signal is genuine. A deeper
+probe recovers the \emph{source dataset} from pixels at \textbf{93.4\%} (floor
+62.4\%), a confound that both a metadata probe and Grad-CAM fail to detect. The
+deployed cascade---an out-of-distribution gate, a temperature-calibrated 21-class
+classifier that can abstain, and a multimodal retrieval-grounded advisor---attains
+0.724 balanced accuracy (95\% CI [0.706, 0.741]) and 92.2\% top-3 accuracy on
+leakage-free splits, with an expected calibration error of 0.023 and no statistically
+detectable disparity across estimated skin tone. We argue that reporting the probes
+alongside the metrics is itself the contribution: it converts an otherwise
+un-auditable number into a defensible one.
+\end{abstract}
+
+\begin{IEEEkeywords}
+dermatology, shortcut learning, dataset bias, calibration, out-of-distribution
+detection, retrieval-augmented generation, fairness.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Deep networks match dermatologists on curated benchmarks~\cite{esteva2017}, yet
+clinical deployment repeatedly disappoints. A recurring cause is \emph{shortcut
+learning}~\cite{geirhos2020shortcut}: models solve a proxy task correlated with the
+label but absent at deployment. Dermatology is unusually exposed. Public corpora are
+assembled from multiple sources---dermatoscopic archives such as
+HAM10000~\cite{tschandl2018ham} and ISIC~\cite{codella2018isic}, and clinical-photo
+scrapes---each with its own resolution, compression and capture pipeline, and often
+with visible artefacts (rulers, ink markings, watermarks). Surgical skin markings
+alone have been shown to bias melanoma classifiers~\cite{winkler2019dermoscopy}.
+When such datasets are merged, \emph{which dataset an image came from} becomes
+predictive of the label, and a model can score well without learning dermatology.
+
+We take the position that in this setting the primary deliverable is not an accuracy
+number but the \emph{evidence} that the number measures pathology. We build a
+skin-condition triage system on a heterogeneous 108k-image corpus and, before
+training any diagnostic model, quantify the shortcuts the data offers using cheap
+adversarial probes. We then remove what can be removed, document what cannot, and
+report every headline metric with the probe result beside it. Our contributions are:
+
+\begin{itemize}
+\item A \textbf{forensic protocol} for merged dermatology corpora: a group-aware
+leakage audit, a metadata-only provenance probe, and a pixel-level \emph{source
+probe}. The last recovers the source dataset at 93.4\% and exposes a confound that
+neither a metadata probe nor Grad-CAM~\cite{selvaraju2017gradcam} can see.
+\item A \textbf{two-stage cascade}: an out-of-distribution (OOD) gate that can reject
+non-skin inputs, and a temperature-calibrated 21-class classifier that abstains under
+uncertainty---architecturally expressing ``not skin'' and ``not sure'', which a
+single softmax cannot.
+\item A \textbf{multimodal retrieval-grounded advisor} that reconciles the image, the
+patient's free-text symptoms, and the classifier's calibrated distribution against
+retrieved clinical references, so that every stated claim is traceable to a source.
+\item An \textbf{honest evaluation}: leakage-free splits, bootstrap confidence
+intervals, calibration, an ablation, and an estimated-skin-tone fairness analysis.
+\end{itemize}
+
+\section{Related Work}
+\textbf{Skin-lesion classification} has advanced with curated dermoscopic
+benchmarks~\cite{tschandl2018ham,codella2018isic}, but the Fitzpatrick17k
+work~\cite{groh2021fitzpatrick} showed clinical-photo classification over many classes
+is far harder and more bias-prone. \textbf{Shortcut learning and dataset
+bias}~\cite{geirhos2020shortcut,winkler2019dermoscopy} motivate our probes; unlike
+prior work that inspects saliency, we quantify the confound directly by predicting
+provenance. \textbf{OOD detection}~\cite{hendrycks2017ood} grounds our gate.
+\textbf{Calibration} via temperature scaling~\cite{guo2017calibration} makes reported
+confidence meaningful. \textbf{Retrieval-augmented generation}~\cite{lewis2020rag}
+with reciprocal rank fusion~\cite{cormack2009rrf} grounds the language layer, and
+\textbf{CLIP}~\cite{radford2021clip} provides an independent zero-shot filter for data
+curation. \textbf{Fairness} in dermatology AI is a documented
+concern~\cite{daneshjou2022disparities}; lacking Fitzpatrick labels, we estimate tone
+via the Individual Typology Angle (ITA)~\cite{chardon1991ita}.
+
+\section{Corpus and Forensic Analysis}
+The corpus comprises 54{,}000 skin images across 27 vendor folders and 54{,}264
+non-skin images. Healthy skin is absent and is sourced separately
+(\S\ref{sec:method}). We audit three defects.
+
+\subsection{Augmentation leakage}
+Every class had been padded to exactly 2{,}000 images by augmentation; only 28{,}848
+of 54{,}000 skin images are original photographs. Augmented files are transforms of a
+named base image (e.g.\ \texttt{aug\_1129\_acne37} derives from \texttt{acne37}). A
+random split scatters transforms of one photograph across train and test, so the model
+is evaluated on rotations of images it memorised. The most inflated class, Candidiasis,
+has 275 real photos expanded 7.3$\times$. We therefore assign every file a
+\emph{group key} equal to its base-image identity and split on groups, removing all
+augmented copies from the validation and test sets; the invariant is asserted
+programmatically.
+
+\subsection{Provenance shortcut (metadata)}
+Each vendor folder is dominated by a single source dataset with a characteristic
+resolution: \texttt{malignant} is $224{\times}224$ (100\%), \texttt{Melanoma}
+$512{\times}512$ (100\%), \texttt{Melanocytic Nevi} $600{\times}450$ (75\%, HAM10000),
+and the clinical scrape $720{\times}472$. We train a random forest to predict the
+label from \emph{metadata only}---width, height, aspect ratio, file size---with no
+pixel ever loaded. Measured against the majority-class floor (the strongest trivial
+baseline on an imbalanced test set), the probe scores as in Table~\ref{tab:probe} and
+Fig.~\ref{fig:provenance}: \textbf{99.0\%} on the gate ($+36.4$pp over floor) and
+\textbf{39.6\%} on 27 diseases ($+32.7$pp); \texttt{malignant} and \texttt{Melanoma}
+are 100\% identifiable with zero pixels.
+
+\begin{table}[t]
+\caption{Metadata-only probe accuracy vs.\ the majority-class floor.}
+\label{tab:probe}
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Corpus & Floor & Probe & Lift \\
+\midrule
+Gate --- raw            & 62.6\% & \textbf{99.0\%} & $+36.4$ \\
+Gate --- canonical      & 62.6\% & 62.5\%          & $-0.1$ \\
+Disease 27 --- raw      & 6.9\%  & \textbf{39.6\%} & $+32.7$ \\
+Disease 27 --- canonical& 6.9\%  & 12.5\%          & $+5.6$ \\
+Disease 20 --- merged, canon.\ & 14.9\% & 17.1\%   & $+2.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/provenance.png}
+\caption{A classifier on image metadata alone---no pixels loaded. The provenance
+shortcut collapses after canonicalisation, most completely for the gate.}
+\label{fig:provenance}
+\end{figure}
+
+\emph{Canonicalisation} rewrites every image to a common form: centre-crop to square,
+resize to $384{\times}384$, re-encode as JPEG at fixed quality, strip metadata. This
+drives the gate probe to 62.5\%---below its 62.6\% floor---and the disease probe from
+$+32.7$pp to $+2.2$pp after the taxonomy merge. Crucially, a gate \emph{trained on
+canonical pixels} still reaches 99.6\% balanced accuracy while the probe cannot beat
+guessing (58.5\%); the retained signal is therefore genuine, not provenance.
+
+\subsection{Pixel-level source confound}
+\label{sec:confound}
+Canonicalisation removes the fingerprint a metadata probe can measure but not one that
+lives in the pixels: DermNet clinical images carry a burned-in watermark, while
+ISIC/HAM images are dermoscopic (uniform lighting, lesion filling the frame). We train
+a CNN to predict the \emph{source dataset} from pixels; it reaches \textbf{93.4\%}
+balanced accuracy against a 62.4\% floor after only two epochs. Because our classes are
+source-correlated (Melanoma and BCC are dermoscopic; Eczema and Tinea are clinical),
+part of the malignant-class performance reflects source recognition rather than
+dermatology. This confound is invisible to the metadata probe and, as we show
+(\S\ref{sec:discussion}), to Grad-CAM as well.
+
+\subsection{Label fiction}
+Both candidate healthy-skin datasets failed visual inspection: one was a
+beauty-marketing scrape (cosmetic poses, a product box), the other's ``Normal'' folder
+was $\sim$50\% non-skin (a leopard, a banana, a barbecue). We do not trust folder
+names; \S\ref{sec:method} describes the curation.
+
+\section{Method}
+\label{sec:method}
+\subsection{Taxonomy}
+The 27 folders are not a taxonomy but a union of scrapes with synonyms and umbrella
+terms. Synonym pairs (e.g.\ \emph{Moles} $\equiv$ \emph{Melanocytic Nevi}) are
+unseparable in principle and produce permanent confusion-matrix noise. We merge to 20
+clinically coherent classes (each merge a synonym or strict subset) and drop two
+umbrella folders whose contents overlap kept classes. Merging also spans provenances
+within a class, further weakening the source shortcut. With the curated healthy class
+this yields 21 classes.
+
+\subsection{Healthy-class curation with an independent model}
+Our OOD gate cannot curate healthy skin---trained on diseased close-ups, it scored
+genuine healthy forearms at median $p(\text{skin}){=}0.14$ and rejected 96\% of them.
+We instead filter candidates with zero-shot CLIP~\cite{radford2021clip}, which has no
+stake in the corpus, scoring each image against ``a close-up photograph of human
+skin'' versus decoy prompts, and hand-inspect the survivors (411 images from two
+sources). CLIP incidentally rejects portrait-framed photos, which is correct: every
+disease image is a tight close-up, so portrait framing would itself become a shortcut.
+
+\subsection{The cascade}
+\label{sec:cascade}
+Fig.~\ref{fig:arch} shows the pipeline. \textbf{Stage 1} is a
+MobileNetV3-Large~\cite{howard2019mobilenetv3} OOD gate; below $p(\text{skin}){=}0.5$
+the input is rejected. We deliberately fold ``healthy'' into the classifier rather than
+adding a third diseased/healthy stage: a third stage multiplies error rates
+($0.95^3{\approx}0.77$) and a mid-cascade error is unrecoverable, whereas a 21st softmax
+class costs nothing. To make the gate accept healthy skin we retrain it with
+$\text{skin} = \text{diseased} \cup \text{healthy}$ and a sub-group sampler (healthy is
+$1.4\%$ of positives by count; balancing on \texttt{(label, is\_healthy)} raises its
+exposure). \textbf{Stage 2} is the 21-class classifier (EfficientNet-B0 baseline
+~\cite{tan2019efficientnet}; ConvNeXt-Small~\cite{liu2022convnext} best), temperature
+scaled and abstaining below 30\% top-1 confidence.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/architecture.png}
+\caption{The inference cascade. The two exits---\emph{reject} and
+\emph{abstain}---are what a single end-to-end classifier cannot express.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Stage 3} grounds a multimodal LLM. Hybrid retrieval---BM25 plus dense
+embeddings, fused by reciprocal rank fusion~\cite{cormack2009rrf}---selects passages
+from a two-tier knowledge base (MedlinePlus; Wikipedia for gaps). The LLM receives the
+photo, the symptom text, the calibrated top-$k$ distribution and the retrieved
+passages, and is constrained to assert nothing unsupported by a passage. The classifier
+remains the accountable, auditable component; the LLM communicates but does not
+diagnose.
+
+\subsection{Training and calibration}
+Colour jitter is kept mild because hue carries diagnostic signal (erythema,
+pigmentation). Class imbalance ($\sim$5$\times$) is handled with a balanced sampler and
+balanced accuracy as the headline metric. After training we fit a single
+temperature~\cite{guo2017calibration} on the validation set and write it into the
+checkpoint; temperature cannot change the arg-max, so calibration is free of accuracy
+cost.
+
+\section{Experiments and Results}
+Splits are group-aware with augmented copies excluded from validation and test; all
+numbers are on real photographs. Confidence intervals are 2000-sample bootstraps.
+
+\subsection{Gate}
+On canonical data the gate attains \textbf{0.9899} test balanced accuracy and 0.9883
+macro-F1. The v1$\rightarrow$v2 retraining raised healthy-skin acceptance from 14.6\%
+to 99.3\% while headline accuracy fell only slightly (0.9956$\rightarrow$0.9899)---the
+higher number had measured an easier, wrong task.
+
+\subsection{Classifier}
+Table~\ref{tab:results} reports the EfficientNet-B0 arm. Balanced accuracy is
+\textbf{0.724} (CI [0.706, 0.741]) and top-3 accuracy \textbf{0.922}; the latter is the
+operationally relevant metric, since the interface presents a ranked differential of
+three. Training is stable (Fig.~\ref{fig:training}).
+
+\begin{table}[t]
+\caption{Classifier results (EfficientNet-B0, 21 classes, leakage-free test set).}
+\label{tab:results}
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Metric & Value & 95\% CI \\
+\midrule
+Balanced accuracy & 0.724 & [0.706, 0.741] \\
+Macro F1          & 0.727 & [0.708, 0.742] \\
+Accuracy (top-1)  & 0.775 & [0.761, 0.787] \\
+Top-3 accuracy    & 0.922 & --- \\
+Top-5 accuracy    & 0.956 & --- \\
+Balanced top-3    & 0.880 & --- \\
+ECE (uncalibrated / $T{=}0.87$) & 0.040 / \textbf{0.023} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Calibration}
+Temperature scaling reduces expected calibration error from 0.040 to
+\textbf{0.023} (a 42\% reduction) at zero accuracy cost. The fitted $T{=}0.87{<}1$
+indicates the model was mildly \emph{under}-confident, a side effect of label
+smoothing that scaling corrects (Fig.~\ref{fig:reliability}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/reliability.png}
+\caption{Reliability diagram before and after temperature scaling.}
+\label{fig:reliability}
+\end{figure}
+
+\subsection{Confusion structure}
+The confusion matrix (Fig.~\ref{fig:confusion}) is dominated by clinically plausible
+pairs: Fungal$\leftrightarrow$Eczema, Sun~Damage$\rightarrow$Eczema,
+Lupus$\rightarrow$Actinic~Keratosis. Confusion concentrated on pairs a clinician also
+finds difficult is evidence of learned dermatology rather than noise. Melanoma and BCC
+have the highest recall (0.97), but per \S\ref{sec:confound} this is partly the source
+confound.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/confusion.png}
+\caption{Row-normalised confusion matrix (21 classes).}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{Fairness}
+Lacking Fitzpatrick labels, we stratify the test set by ITA-estimated
+tone~\cite{chardon1991ita} (Fig.~\ref{fig:fairness}). Balanced accuracy ranges from
+0.704 (dark) to 0.762 (intermediate); dark vs.\ very-light differ by 1.6pp with
+overlapping confidence intervals. We detect \emph{no} disparity of the 10--20pp
+magnitude commonly reported~\cite{daneshjou2022disparities}, plausibly because the
+clinical-photo sources give 29\% of the test set brown/dark representation. We caution
+that ITA measures the photograph, not constitutive tone, and that absence of evidence
+at $n{=}485$ is not evidence of absence.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fairness.png}
+\caption{Balanced accuracy by estimated skin tone (ITA).}
+\label{fig:fairness}
+\end{figure}
+
+\subsection{Backbone ablation}
+On-device benchmarking (Apple M3~Pro, MPS) measured throughput rather than
+extrapolating from FLOPs, which mispredicts by up to $3\times$: EfficientNet-B0 at
+75.9\,img/s vs.\ ConvNeXt-Small at 22.9\,img/s. The heavier ConvNeXt-Small backbone
+($5\times$ the parameters) yields only a marginal, CI-overlapping change, consistent
+with a label-noise ceiling rather than a capacity ceiling.
+
+\section{Discussion}
+\label{sec:discussion}
+\textbf{Saliency does not detect the source confound.} Grad-CAM
+maps~\cite{selvaraju2017gradcam} place attention on the lesion, not on the watermark or
+ruler, and would pass the usual eyeball test. But Grad-CAM shows \emph{where}, not
+\emph{why}: dermoscopic and clinical images differ in modality (magnification,
+lighting) as well as pathology, and those cues live \emph{on} the lesion, exactly where
+the model attends. The source probe catches what both the metadata probe and Grad-CAM
+miss. The methodological claim is therefore that a metadata probe and a saliency check
+are each necessary but not sufficient; an adversarial provenance probe should be
+standard practice for merged corpora.
+
+\textbf{On the headline number.} Public notebooks on similar data report $>$95\%;
+those numbers typically arise from augmentation leakage, the provenance shortcut, plain
+accuracy on imbalanced data, or an easier task. Our 0.724 is a floor established under
+conditions those numbers do not impose. For clinical photographs over $\sim$20 classes
+this sits at the top of the published range.
+
+\section{Limitations}
+A residual provenance signal survives canonicalisation ($+2.2$pp). The source confound
+is documented but not yet removed; watermark inpainting and domain-adversarial training
+are the natural next steps. The healthy class is small (411 images) and lighter-skin
+weighted. ITA strata are a coarse, illumination-sensitive proxy. Labels are inherited
+from public scrapes without clinical adjudication or biopsy confirmation. The system is
+an educational demonstrator, not a medical device.
+
+\section{Conclusion}
+We built a skin-condition triage cascade whose principal contribution is
+methodological: measuring the shortcuts a merged corpus offers, with cheap adversarial
+probes, before trusting any model---and reporting those probes beside the metrics. The
+approach converts an un-auditable accuracy into a defensible one, exposes a
+source confound that standard explainability misses, and yields a calibrated,
+abstaining, retrieval-grounded system evaluated without leakage.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

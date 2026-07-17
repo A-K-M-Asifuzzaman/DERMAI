@@ -40,3 +40,8 @@ reports/healthy_*.jpg
 logs/
 node_modules/
 web/dist/
+
+# LaTeX build intermediates (the compiled paper PDF is kept as a deliverable)
+*.aux
+*.bbl
+*.blg
