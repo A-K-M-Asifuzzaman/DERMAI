@@ -71,6 +71,62 @@ probe collapses and the CNN still hits 99.6% — so the accuracy is now *earned 
 
 ---
 
+## The interface
+
+A multi-route dashboard (React + Vite + Tailwind) with a dark HUD aesthetic, dynamic
+routes, and per-prediction explainability. Every figure on screen is real telemetry from
+the trained models — nothing is mocked.
+
+### Live analyzer — every prediction shows its reasoning
+
+![Analyzer with Grad-CAM, distribution, grounded guidance](docs/screenshots/analyzer.png)
+
+The heart of the demo. Upload a photo (here, psoriasis on a hand) and the full cascade runs:
+
+- **Where the model looked** — a Grad-CAM overlay beside the original, so you can *see* the
+  classifier attended to the lesion, not the ruler or watermark. Saliency shows where, not why.
+- **Why it ranked** — the full probability distribution (Psoriasis 97.5%), a plain-language
+  confidence read, and the note that the percentage is temperature-calibrated (ECE 0.023) so
+  it is meaningful, not just a rank.
+- **Grounded guidance** — gpt-5 reasons from the photo *and* the symptoms, and every clinical
+  sentence is traced to a MedlinePlus passage. It never states a diagnosis.
+- **Sources** — the retrieved passages, listed and linked. The assistant may assert nothing
+  they don't support.
+
+### Overview dashboard
+
+![Overview dashboard with headline gauges and pipeline](docs/screenshots/overview.png)
+
+Live headline gauges — OOD gate 98.99%, top-3 92.18%, top-1 balanced 72.37%, calibration
+ECE 0.023 — over the five-stage pipeline and navigation into each area. The status dot polls
+`/health` every 15 s.
+
+### Evaluation — advanced, honest charts
+
+![Metrics page: gauges, confusion heatmap, recall radar, fairness](docs/screenshots/metrics.png)
+
+A real **confusion-matrix heatmap** (extracted from the saved test logits, not fabricated),
+a per-class **recall radar**, calibration before/after temperature scaling, top-k accuracy,
+and per-skin-tone fairness. The heatmap's confusions — Fungal↔Eczema, Sun Damage→Eczema — are
+pairs a dermatologist also finds hard, which is evidence the model learned dermatology.
+
+### Model registry — a dynamic route
+
+![Model detail page with training config and per-epoch curve](docs/screenshots/model-detail.png)
+
+`/models/:id` is a parameterised route. Each model has a full spec sheet: backbone, optimizer,
+LR schedule, augmentation, the per-epoch validation curve with a numeric table, and test
+results. Four models — the gate, the B0 baseline, the ConvNeXt best run, and CLIP.
+
+### Data forensics — the investigation
+
+![Forensics page: the three findings with probe tables](docs/screenshots/forensics.png)
+
+The three defects as animated count-up cards with their probe tables and verdicts (removed /
+open), plus the payoff table showing the metadata probe collapsing while the CNN holds 99.6%.
+
+---
+
 ## Architecture
 
 The inference cascade — note the two exits (**reject**, **abstain**) that a single
