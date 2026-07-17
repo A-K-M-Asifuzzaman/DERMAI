@@ -1,0 +1,54 @@
+[project]
+name = "dermai"
+version = "0.1.0"
+description = "Cascaded skin-disease triage: OOD gate -> fine-grained classifier -> retrieval-grounded guidance"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.4",
+    "torchvision>=0.19",
+    "timm>=1.0.9",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=17.0",
+    "pillow>=10.4",
+    "scikit-learn>=1.5",
+    "scipy>=1.14",
+    "scikit-image>=0.24",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "python-dotenv>=1.2.2",
+]
+
+[project.optional-dependencies]
+rag = [
+    "sentence-transformers>=3.0",
+    "transformers>=4.44",
+    "faiss-cpu>=1.8",
+    "anthropic>=0.40",
+    "openai>=1.50",
+    "python-dotenv>=1.0",
+]
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+]
+dev = [
+    "ruff>=0.6",
+    "pytest>=8.3",
+    "ipykernel>=6.29",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dermai"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

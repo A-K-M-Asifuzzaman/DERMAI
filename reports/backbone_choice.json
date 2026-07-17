@@ -1,0 +1,68 @@
+{
+  "benchmarks": [
+    {
+      "backbone": "efficientnet_b0.ra_in1k",
+      "size": 224,
+      "batch_size": 32,
+      "img_per_sec": 75.9,
+      "min_per_epoch": 7.8,
+      "total_hours": 2.6,
+      "fits": true
+    },
+    {
+      "backbone": "efficientnet_b0.ra_in1k",
+      "size": 288,
+      "batch_size": 24,
+      "img_per_sec": 47.0,
+      "min_per_epoch": 12.5,
+      "total_hours": 4.2,
+      "fits": true
+    },
+    {
+      "backbone": "efficientnet_b3.ra2_in1k",
+      "size": 288,
+      "batch_size": 24,
+      "img_per_sec": 23.4,
+      "min_per_epoch": 25.2,
+      "total_hours": 8.4,
+      "fits": true
+    },
+    {
+      "backbone": "convnext_tiny.fb_in22k_ft_in1k",
+      "size": 224,
+      "batch_size": 32,
+      "img_per_sec": 37.4,
+      "min_per_epoch": 15.7,
+      "total_hours": 5.2,
+      "fits": true
+    },
+    {
+      "backbone": "convnext_tiny.fb_in22k_ft_in1k",
+      "size": 288,
+      "batch_size": 24,
+      "img_per_sec": 23.2,
+      "min_per_epoch": 25.3,
+      "total_hours": 8.4,
+      "fits": true
+    },
+    {
+      "backbone": "convnext_small.fb_in22k_ft_in1k",
+      "size": 224,
+      "batch_size": 24,
+      "img_per_sec": 22.9,
+      "min_per_epoch": 25.8,
+      "total_hours": 8.6,
+      "fits": true
+    }
+  ],
+  "recommended": {
+    "backbone": "convnext_small.fb_in22k_ft_in1k",
+    "size": 224,
+    "batch_size": 24,
+    "img_per_sec": 22.9,
+    "min_per_epoch": 25.8,
+    "total_hours": 8.6,
+    "fits": true
+  },
+  "epochs": 20
+}

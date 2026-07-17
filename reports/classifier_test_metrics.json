@@ -1,0 +1,30 @@
+{
+  "balanced_acc": 0.7237256860581073,
+  "acc": 0.7746823069403714,
+  "macro_f1": 0.7266356562133803,
+  "classes": [
+    "Acne",
+    "Actinic Keratosis",
+    "Basal Cell Carcinoma",
+    "Benign Keratosis",
+    "Bullous Disease",
+    "Drug Eruption",
+    "Eczema",
+    "Fungal Infection",
+    "Healthy",
+    "Infestations and Bites",
+    "Lichen Planus",
+    "Lupus",
+    "Melanocytic Nevus",
+    "Melanoma",
+    "Psoriasis",
+    "Rosacea",
+    "Sun Damage",
+    "Vascular Tumor",
+    "Vasculitis",
+    "Vitiligo",
+    "Warts and Viral Infection"
+  ],
+  "backbone": "efficientnet_b0.ra_in1k",
+  "manifest": "classifier_canonical.parquet"
+}

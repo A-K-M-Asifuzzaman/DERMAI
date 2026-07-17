@@ -1,0 +1,78 @@
+import { Link } from "react-router-dom";
+import { MODELS, type ModelSpec } from "../lib/data";
+import { useInView } from "../lib/hooks";
+import { PageHeader, Sparkline, TONE } from "../components/hud/primitives";
+
+const STATUS: Record<ModelSpec["status"], { label: string; tone: string }> = {
+  deployed: { label: "DEPLOYED", tone: "green" },
+  baseline: { label: "BASELINE", tone: "cyan" },
+  training: { label: "● TRAINING", tone: "amber" },
+  retired: { label: "RETIRED", tone: "rose" },
+};
+
+export function Models() {
+  return (
+    <div>
+      <PageHeader tag="02 · model registry" title="Four models, three trained on-device">
+        Every card is live telemetry from the actual runs — parameter counts, backbones, and the
+        real per-epoch validation curve. Click any model for its full configuration and training
+        trace.
+      </PageHeader>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        {MODELS.map((m, i) => <Card key={m.id} model={m} i={i} />)}
+      </div>
+    </div>
+  );
+}
+
+function Card({ model, i }: { model: ModelSpec; i: number }) {
+  const { ref, inView } = useInView<HTMLDivElement>();
+  const color = TONE[model.tone];
+  const status = STATUS[model.status];
+  return (
+    <Link to={`/models/${model.id}`} ref={ref as never} className={`reveal d${(i % 4) + 1} ${inView ? "in" : ""} panel edge brackets group block p-6 transition-transform hover:-translate-y-1`}>
+      <div className="flex items-start justify-between">
+        <div>
+          <div className="mono text-[11px] uppercase tracking-widest text-mute">{model.stage} · {model.role}</div>
+          <h3 className="display mt-1 text-xl font-bold text-white group-hover:text-cyan">{model.name}</h3>
+        </div>
+        <span className="chip" style={{ color: TONE[status.tone], borderColor: `${TONE[status.tone]}66` }}>{status.label}</span>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Spec label="Backbone" value={model.backbone} />
+        <Spec label="Params" value={model.params} />
+      </div>
+
+      {model.curve.length > 1 ? (
+        <div className="mt-4">
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="mono text-[11px] uppercase tracking-wider text-mute">
+              {model.status === "training" ? "val curve · live" : "val balanced-acc / epoch"}
+            </span>
+            <span className="display text-lg font-bold" style={{ color }}>{(model.metric * 100).toFixed(1)}%</span>
+          </div>
+          <Sparkline data={model.curve} tone={model.tone} width={480} height={60} />
+        </div>
+      ) : (
+        <div className="mt-4 flex items-center justify-between rounded-lg border border-dashed p-3" style={{ borderColor: `${color}44` }}>
+          <span className="mono text-xs text-dim">{model.metricLabel}</span>
+          <span className="display text-lg font-bold" style={{ color }}>zero-shot ✓</span>
+        </div>
+      )}
+
+      <p className="mt-3 text-sm leading-relaxed text-dim">{model.summary}</p>
+      <div className="mono mt-3 text-[11px] text-cyan opacity-0 transition-opacity group-hover:opacity-100">view configuration →</div>
+    </Link>
+  );
+}
+
+function Spec({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-[color:var(--bg-1)] px-3 py-2">
+      <div className="mono text-[10px] uppercase tracking-wider text-mute">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold text-white">{value}</div>
+    </div>
+  );
+}

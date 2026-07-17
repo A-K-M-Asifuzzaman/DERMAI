@@ -1,0 +1,3 @@
+checkpoint,median_p_skin,mean_p_skin,accepted_at_0.5,rejected_at_0.5
+gate_best.pt,0.064,0.19,14.6%,85.4%
+gate_v2_best.pt,0.944,0.928,99.3%,0.7%

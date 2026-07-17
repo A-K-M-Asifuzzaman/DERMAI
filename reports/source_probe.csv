@@ -1,0 +1,2 @@
+source_balanced_acc,source_acc,majority_floor,backbone,epochs
+0.9335943927599519,0.9302452316076294,0.6239782016348774,mobilenetv3_large_100.ra_in1k,2

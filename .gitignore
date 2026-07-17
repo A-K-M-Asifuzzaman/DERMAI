@@ -1,0 +1,42 @@
+# Secrets -- never commit. Listed first because ordering matters: this must cover
+# .env before .env exists, or a stray `git add -A` commits a live API key.
+.env
+.env.*
+!.env.example
+*.key
+credentials.json
+
+# Claude / editor local state
+.claude/
+.DS_Store
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv
+
+# Data lives on the external SSD (DERMAI_DATA), never in the repo.
+Data/
+*.zip
+*.parquet
+*.pt
+*.jsonl
+
+# Large / regenerable report artefacts (keep the charts + CSVs, drop the rest)
+reports/_source_probe_ckpt/
+reports/gradcam/
+reports/healthy_*.jpg
+*.npz
+
+# Run artefacts
+logs/
+node_modules/
+web/dist/
