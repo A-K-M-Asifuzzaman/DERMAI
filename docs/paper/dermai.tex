@@ -317,12 +317,33 @@ at $n{=}485$ is not evidence of absence.
 \label{fig:fairness}
 \end{figure}
 
-\subsection{Backbone ablation}
-On-device benchmarking (Apple M3~Pro, MPS) measured throughput rather than
-extrapolating from FLOPs, which mispredicts by up to $3\times$: EfficientNet-B0 at
-75.9\,img/s vs.\ ConvNeXt-Small at 22.9\,img/s. The heavier ConvNeXt-Small backbone
-($5\times$ the parameters) yields only a marginal, CI-overlapping change, consistent
-with a label-noise ceiling rather than a capacity ceiling.
+\subsection{Backbone ablation: scaling does not move the ceiling}
+We test whether capacity is the bottleneck by training a $5\times$ larger backbone
+under the identical protocol (same seed, splits and schedule). Backbones were selected
+by \emph{on-device} throughput benchmarking rather than FLOP extrapolation, which
+mispredicts by up to $3\times$ on MPS: EfficientNet-B0 sustains 75.9\,img/s vs.\
+ConvNeXt-Small~\cite{liu2022convnext} at 22.9\,img/s. Table~\ref{tab:ablation} reports
+the result. The 28M-parameter ConvNeXt-Small \emph{ties} the 5.3M EfficientNet-B0 on
+balanced accuracy (0.721 vs.\ 0.724; confidence intervals overlap), is marginally better
+on plain and top-3 accuracy---i.e.\ better on common classes but not on rare ones---and
+calibrates markedly \emph{worse} (ECE 0.105 vs.\ 0.023), with temperature scaling failing
+to correct it. Five times the parameters buys nothing on the metric that matters. This is
+direct evidence that the performance ceiling is set by label noise in the scraped corpus,
+not by model capacity; EfficientNet-B0 remains the deployed classifier.
+
+\begin{table}[t]
+\caption{Backbone ablation under an identical training protocol.}
+\label{tab:ablation}
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Backbone & Params & Bal.\ acc & Top-3 & Top-1 & ECE \\
+\midrule
+EfficientNet-B0 & 5.3M & \textbf{0.724} & 0.922 & 0.775 & \textbf{0.023} \\
+ConvNeXt-Small  & 28M  & 0.721          & 0.931 & 0.782 & 0.105 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Discussion}
 \label{sec:discussion}

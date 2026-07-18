@@ -116,7 +116,7 @@ pairs a dermatologist also finds hard, which is evidence the model learned derma
 
 `/models/:id` is a parameterised route. Each model has a full spec sheet: backbone, optimizer,
 LR schedule, augmentation, the per-epoch validation curve with a numeric table, and test
-results. Four models — the gate, the B0 baseline, the ConvNeXt best run, and CLIP.
+results. Four models — the gate, the EfficientNet-B0 classifier (deployed), the ConvNeXt-Small scaling ablation, and CLIP.
 
 ### Data forensics — the investigation
 
@@ -387,6 +387,23 @@ same dishonesty in a different costume.
 **The framing:** the contribution is not a high number. It is that the published high numbers
 on this dataset measure leakage, this repo contains the probe that proves it, and 0.72 is a
 floor established under conditions nobody else imposed.
+
+### Scaling doesn't move the ceiling (confirmed)
+
+The backbone ablation is now measured, not forecast. ConvNeXt-Small (28M parameters,
+ImageNet-22k) was trained under the identical protocol — same seed, splits and schedule — and
+**ties** the 5.3M EfficientNet-B0 on the metric that matters:
+
+| classifier | params | balanced-acc | top-3 | top-1 | ECE (calibrated) |
+|---|---|---|---|---|---|
+| EfficientNet-B0 | 5.3M | **0.724** [0.706, 0.741] | 0.922 | 0.775 | **0.023** |
+| ConvNeXt-Small | 28M | 0.721 [0.703, 0.739] | 0.931 | 0.782 | 0.105 |
+
+Five times the parameters gains nothing on balanced accuracy (the confidence intervals
+overlap), improves plain and top-3 accuracy slightly (it does better on the common classes,
+not the rare ones), and calibrates markedly *worse* — temperature scaling failed to fix it.
+EfficientNet-B0 therefore remains the deployed classifier. The result is the point: the
+bottleneck is label noise, not model capacity, so capacity is the wrong axis to spend on.
 
 ## Honest limitations
 

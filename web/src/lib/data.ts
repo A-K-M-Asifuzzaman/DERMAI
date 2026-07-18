@@ -10,7 +10,7 @@ export interface ModelSpec {
   stage: string;
   backbone: string;
   params: string;
-  status: "deployed" | "baseline" | "training" | "retired";
+  status: "deployed" | "baseline" | "training" | "retired" | "ablation";
   metricLabel: string;
   metric: number;
   curve: number[];
@@ -94,31 +94,38 @@ export const MODELS: ModelSpec[] = [
   },
   {
     id: "convnext",
-    name: "Classifier · Best",
+    name: "Classifier · Scaling arm",
     role: "21-class diagnosis",
     stage: "Stage 2",
     backbone: "ConvNeXt-Small (in22k)",
     params: "28M",
-    status: "training",
-    metricLabel: "val balanced-acc",
-    metric: 0.673,
-    curve: [0.493, 0.55, 0.599, 0.658, 0.626, 0.625, 0.647, 0.673, 0.631],
+    status: "ablation",
+    metricLabel: "test balanced-acc",
+    metric: 0.721,
+    curve: [0.493, 0.55, 0.599, 0.658, 0.626, 0.625, 0.647, 0.673, 0.631, 0.674, 0.687, 0.685, 0.674, 0.733, 0.708, 0.727, 0.725, 0.739, 0.734, 0.735],
     tone: "amber",
     summary:
-      "Selected by on-device benchmark as the strongest backbone fitting ~8.5h. ImageNet-22k pretraining transfers better to fine-grained texture.",
+      "The scaling test. 5× the parameters of B0, ImageNet-22k pretrained — and it ties on balanced accuracy while calibrating worse. Evidence the ceiling is label noise, not capacity.",
     config: [
       { label: "Backbone", value: "ConvNeXt-Small · fb_in22k_ft_in1k" },
       { label: "Input", value: "224 × 224" },
       { label: "Epochs", value: "20" },
       { label: "Batch size", value: "24" },
       { label: "Device", value: "Apple M3 Pro · MPS" },
-      { label: "Throughput", value: "≈ 23 img/s (measured)" },
-      { label: "Est. runtime", value: "≈ 8.5 h" },
+      { label: "Throughput", value: "22.9 img/s (measured)" },
+      { label: "Runtime", value: "8.8 h" },
     ],
     bullets: [
       "Backbone chosen by benchmarking 6 candidates on-device — FLOPs mispredict MPS throughput by up to 3×, so it's measured, not extrapolated.",
-      "Forecast 0.74–0.76 balanced-acc — likely within the B0 baseline's CI, because the ceiling is label noise, not capacity.",
-      "The comparison is a clean ablation: same code, same seed, same splits — only the backbone changes.",
+      "Result: 0.721 balanced-acc vs B0's 0.724 — statistically tied (CIs overlap). Higher top-1 (0.782) and top-3 (0.931), so it's better on common classes but not on the rare ones.",
+      "Calibrates worse (ECE 0.105 vs B0's 0.023) and temperature scaling didn't help — so B0 stays the deployed classifier.",
+      "A clean ablation: same code, seed and splits, only the backbone changes. 5× the parameters bought nothing on the metric that matters.",
+    ],
+    test: [
+      { label: "balanced-acc", value: "0.7210" },
+      { label: "top-3", value: "0.9308" },
+      { label: "top-1", value: "0.7815" },
+      { label: "ECE", value: "0.105" },
     ],
   },
   {

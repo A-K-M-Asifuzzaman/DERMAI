@@ -488,9 +488,9 @@ heading(s, "Why this reports 0.72, not 0.95")
 bullets(s, [
     ("Public 95%+ numbers come from four places:  ", "augmentation leakage; the provenance shortcut; plain accuracy on imbalanced data; or an easier task (binary, or 7 curated dermoscopic classes)."),
     ("Our 0.724 is a floor,  ", "established under conditions those numbers do not impose — grouped splits, no augmented test copies, the provenance shortcut removed."),
-    ("For clinical photographs over ~20 classes,  ", "this sits at the top of the published range."),
+    ("Scaling confirms the ceiling.  ", "A 5× larger ConvNeXt-Small ties B0 (0.721 vs 0.724, CIs overlap) and calibrates worse — the bottleneck is label noise, not capacity."),
     ("The framing that wins the defence:  ", "not a high number, but the probe that proves the high numbers measure leakage."),
-], 0.9, 2.35, 11.7, size=16, gap=16)
+], 0.9, 2.35, 11.7, size=16, gap=15)
 footer(s, 22)
 
 # ── 23 · Limitations ───────────────────────────────────────────────────────

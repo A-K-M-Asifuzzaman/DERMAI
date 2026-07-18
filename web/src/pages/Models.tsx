@@ -9,6 +9,7 @@ const STATUS: Record<ModelSpec["status"], { label: string; tone: string }> = {
   baseline: { label: "BASELINE", tone: "cyan" },
   training: { label: "● TRAINING", tone: "amber" },
   retired: { label: "RETIRED", tone: "rose" },
+  ablation: { label: "ABLATION", tone: "amber" },
 };
 
 export function Models() {
@@ -28,15 +29,16 @@ export function Models() {
       <div className="mt-6 panel edge p-6">
         <h3 className="display text-lg font-bold text-ink">Parameters vs accuracy</h3>
         <p className="mt-1 mb-4 max-w-2xl text-sm text-dim">
-          The scaling story: 5× the parameters (B0 → ConvNeXt-Small) buys little, because the
-          ceiling here is label noise, not capacity. The gate sits far higher on an easier task.
+          The scaling result, now measured: 5× the parameters (B0 → ConvNeXt-Small) leaves
+          balanced accuracy unchanged (0.724 → 0.721, CIs overlap). The ceiling is label noise,
+          not capacity. The gate sits far higher on an easier task.
         </p>
         <ScalingScatter points={[
           { name: "Gate", params: 5.5, acc: 0.99, tone: "cyan" },
           { name: "B0", params: 5.3, acc: 0.724, tone: "violet" },
-          { name: "ConvNeXt-S", params: 28, acc: 0.75, tone: "amber" },
+          { name: "ConvNeXt-S", params: 28, acc: 0.721, tone: "amber" },
         ]} />
-        <p className="mono mt-2 text-[11px] text-mute">ConvNeXt-Small point is the live forecast (training in progress).</p>
+        <p className="mono mt-2 text-[11px] text-mute">Both classifier points are final test balanced-accuracy (leakage-free splits).</p>
       </div>
     </div>
   );
