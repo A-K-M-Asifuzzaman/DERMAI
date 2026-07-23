@@ -24,7 +24,9 @@ wheels/
 .venv
 
 # Data lives on the external SSD (DERMAI_DATA), never in the repo.
-Data/
+# Anchored to the repo root: a bare `Data/` also matches src/dermai/data/ on a
+# case-insensitive filesystem (macOS), which silently dropped the data package.
+/Data/
 *.zip
 *.parquet
 *.pt
@@ -45,3 +47,6 @@ web/dist/
 *.aux
 *.bbl
 *.blg
+
+# Deploy weights (staged only for the HF Space, not GitHub)
+deploy/artifacts/
